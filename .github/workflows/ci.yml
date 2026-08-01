@@ -70,6 +70,9 @@ jobs:
       - name: Verify application startup import
         run: python -c "from app.main import app; assert app.title"
 
+      - name: Run test suite
+        run: pytest
+
       - name: Apply and audit migrations
         run: |
           alembic upgrade head

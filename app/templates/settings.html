@@ -1,0 +1,61 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Settings | Smart QR{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Configuration</p>
+    <h1>Settings</h1>
+    <p class="subtitle">Manage organization and QR defaults.</p>
+  </div>
+</section>
+
+<div class="settings-layout">
+  <section class="panel settings-panel" aria-labelledby="company-settings-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="company-settings-title">Company and QR defaults</h2>
+        <p>These defaults are stored in the application database.</p>
+      </div>
+    </div>
+    <form class="settings-form" method="post" action="/settings" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-section">
+        <label for="company-name">Company Name</label>
+        <p class="field-help">Used to identify the company in the admin shell.</p>
+        <input id="company-name" name="company_name" type="text" value="{{ values.company_name }}" maxlength="255" required>
+      </div>
+
+      <div class="form-section">
+        <label for="company-logo-url">Company Logo</label>
+        <p class="field-help">Optional HTTPS URL for the company logo.</p>
+        <input id="company-logo-url" name="company_logo_url" type="url" value="{{ values.company_logo_url }}" placeholder="https://company.example/logo.png" maxlength="2048">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-section">
+          <label for="qr-size">Default QR Size</label>
+          <p class="field-help">Prepared output size in pixels.</p>
+          <select id="qr-size" name="qr_size">
+            {% for size in qr_sizes %}<option value="{{ size }}"{% if size == values.qr_size %} selected{% endif %}>{{ size }} × {{ size }} px</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-section">
+          <label for="error-correction">Default Error Correction</label>
+          <p class="field-help">Higher levels tolerate more QR damage.</p>
+          <select id="error-correction" name="error_correction">
+            {% for level in error_correction_levels %}<option value="{{ level }}"{% if level == values.error_correction %} selected{% endif %}>Level {{ level }}{% if level == "H" %} — High{% endif %}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <span class="persistence-note"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#about"></use></svg> Saved settings apply to future administration defaults.</span>
+        <button class="primary-button" type="submit" data-loading-label="Saving…">Save settings</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

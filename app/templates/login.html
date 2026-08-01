@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in | Smart QR</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="product-mark" aria-hidden="true">SQ</div>
+    <p class="eyebrow">Internal administration</p>
+    <h1>Sign in to Smart QR</h1>
+    <p class="subtitle">Use the administrator credentials configured for this deployment.</p>
+    {% if error %}<div class="inline-error" role="alert">{{ error }}</div>{% endif %}
+    <form class="settings-form" method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_path }}">
+      <div class="form-section">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" maxlength="255" required autofocus>
+      </div>
+      <div class="form-section">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+      </div>
+      <button class="primary-button login-submit" type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

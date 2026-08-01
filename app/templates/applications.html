@@ -1,0 +1,178 @@
+{% extends "admin_base.html" %}
+
+{% macro application_fields(prefix, values) %}
+  <label for="{{ prefix }}-name">Application name</label>
+  <input id="{{ prefix }}-name" name="name" type="text" value="{{ values.name or '' }}" maxlength="255" autocomplete="off" required>
+
+  <label for="{{ prefix }}-android-url">Google Play URL</label>
+  <input id="{{ prefix }}-android-url" name="android_url" type="url" value="{{ values.android_url or '' }}" placeholder="https://play.google.com/store/apps/details?id=..." maxlength="2048" autocomplete="url" required>
+
+  <label for="{{ prefix }}-ios-url">Apple App Store URL</label>
+  <input id="{{ prefix }}-ios-url" name="ios_url" type="url" value="{{ values.ios_url or '' }}" placeholder="https://apps.apple.com/app/id..." maxlength="2048" autocomplete="url" required>
+{% endmacro %}
+
+{% block title %}Applications | Smart QR{% endblock %}
+
+{% block content %}
+{% set statistics_by_id = scan_statistics | default({}) %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Smart Link inventory</p>
+    <h1>Applications</h1>
+    <p class="subtitle">Manage store destinations, Smart Links, and QR downloads.</p>
+  </div>
+  <button class="primary-button" type="button" data-open-create>
+    <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#plus"></use></svg>
+    New application
+  </button>
+</section>
+
+<section class="panel" aria-labelledby="applications-title">
+  <div class="panel-toolbar">
+    <div>
+      <h2 id="applications-title">All applications</h2>
+      <p>{{ pagination.total }} application{% if pagination.total != 1 %}s{% endif %}</p>
+    </div>
+    <form class="search-form" method="get" action="/applications" role="search" data-loading-form>
+      <input type="hidden" name="per_page" value="{{ pagination.per_page }}">
+      <label class="sr-only" for="application-search">Search by application name</label>
+      <div class="search-input">
+        <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#search"></use></svg>
+        <input id="application-search" name="search" type="search" value="{{ search }}" placeholder="Search applications" maxlength="255">
+      </div>
+      <button class="secondary-button" type="submit" data-loading-label="Searching…">Search</button>
+      {% if search %}<a class="text-button" href="/applications">Clear</a>{% endif %}
+    </form>
+  </div>
+
+  {% if applications %}
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Application</th>
+          <th scope="col">Store destinations</th>
+          <th scope="col">Smart Link</th>
+          <th scope="col">Scans</th>
+          <th class="actions-heading" scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for application in applications %}
+        <tr data-application-row="{{ application.id }}">
+          <td>
+            <div class="application-identity">
+              <div class="app-avatar" aria-hidden="true">{{ application.name[:1] | upper }}</div>
+              <div>
+                <a class="application-name" href="/applications/{{ application.id }}">{{ application.name }}</a>
+                <span class="status{% if not application.is_active %} inactive{% endif %}">{{ "Active" if application.is_active else "Inactive" }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="store-links">
+              <a href="{{ application.android_url }}" target="_blank" rel="noopener noreferrer">Google Play <svg class="icon small" aria-hidden="true"><use href="/static/admin-icons.svg#external"></use></svg></a>
+              <a href="{{ application.ios_url }}" target="_blank" rel="noopener noreferrer">App Store <svg class="icon small" aria-hidden="true"><use href="/static/admin-icons.svg#external"></use></svg></a>
+            </div>
+          </td>
+          <td>
+            <div class="smart-link-cell">
+              <code title="{{ application.smart_link_url }}">{{ application.smart_link_url }}</code>
+              <button class="icon-only-button" type="button" data-copy-link="{{ application.smart_link_url }}" aria-label="Copy Smart Link for {{ application.name }}">
+                <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#copy"></use></svg>
+              </button>
+            </div>
+          </td>
+          <td>
+            {% set statistics = statistics_by_id.get(application.id) %}
+            <div class="scan-summary">
+              <strong>{{ statistics.total_scans if statistics else 0 }}</strong>
+              <span>Android {{ statistics.android_scans if statistics else 0 }} · iPhone {{ statistics.ios_scans if statistics else 0 }}</span>
+              <time>{{ statistics.last_scan_at | utc_datetime if statistics else "Never" }}</time>
+            </div>
+          </td>
+          <td>
+            <div class="row-actions">
+              <a class="action-button" href="{{ application.qr_url }}" download>
+                <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#download"></use></svg>
+                <span>Download QR</span>
+              </a>
+              <button class="action-button" type="button" data-edit-application data-application-id="{{ application.id }}" data-application-name="{{ application.name }}" data-android-url="{{ application.android_url }}" data-ios-url="{{ application.ios_url }}">
+                <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#edit"></use></svg>
+                <span class="sr-only">Edit {{ application.name }}</span>
+              </button>
+              <button class="action-button danger" type="button" data-delete-application data-application-id="{{ application.id }}" data-application-name="{{ application.name }}">
+                <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#trash"></use></svg>
+                <span class="sr-only">Delete {{ application.name }}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#applications"></use></svg></div>
+    <h3>{% if search %}No matching applications{% else %}No applications yet{% endif %}</h3>
+    <p>{% if search %}Try a different application name or clear the search.{% else %}Create an application to generate its Smart Link and QR code.{% endif %}</p>
+    {% if search %}<a class="secondary-button" href="/applications">Clear search</a>{% else %}<button class="primary-button" type="button" data-open-create>Create application</button>{% endif %}
+  </div>
+  {% endif %}
+  {% if pagination.total_pages > 1 %}
+  <nav class="pagination" aria-label="Applications pages">
+    {% if pagination.page > 1 %}<a class="secondary-button" href="/applications?page={{ pagination.page - 1 }}&per_page={{ pagination.per_page }}&search={{ search | urlencode }}">Previous</a>{% endif %}
+    <span>Page {{ pagination.page }} of {{ pagination.total_pages }}</span>
+    {% if pagination.page < pagination.total_pages %}<a class="secondary-button" href="/applications?page={{ pagination.page + 1 }}&per_page={{ pagination.per_page }}&search={{ search | urlencode }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<dialog id="create-application-dialog" aria-labelledby="create-dialog-title">
+  <form class="dialog-form" method="post" action="/applications" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">New record</p><h2 id="create-dialog-title">Create application</h2></div>
+      <button class="close-button" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    {% if error and open_dialog == "create" %}<div class="inline-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="form-fields">{{ application_fields("create", form_values if open_dialog == "create" else {}) }}</div>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog>Cancel</button>
+      <button class="primary-button" type="submit" data-loading-label="Creating…">Create application</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="edit-application-dialog" aria-labelledby="edit-dialog-title">
+  <form id="edit-application-form" class="dialog-form" method="post" action="{% if open_dialog == 'edit' %}/applications/{{ form_values.id }}/edit{% endif %}" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">Application</p><h2 id="edit-dialog-title">Edit application</h2></div>
+      <button class="close-button" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    {% if error and open_dialog == "edit" %}<div class="inline-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="form-fields">{{ application_fields("edit", form_values if open_dialog == "edit" else {}) }}</div>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog>Cancel</button>
+      <button class="primary-button" type="submit" data-loading-label="Saving…">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delete-application-dialog" aria-labelledby="delete-dialog-title">
+  <form id="delete-application-form" class="dialog-form compact" method="post" data-loading-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="dialog-heading">
+      <div><p class="eyebrow danger-text">Permanent action</p><h2 id="delete-dialog-title">Delete application?</h2></div>
+      <button class="close-button" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <p class="delete-copy">This permanently deletes <strong id="delete-application-name"></strong>. Its Smart Link and printed QR codes will stop working.</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog>Cancel</button>
+      <button class="danger-button" type="submit" data-loading-label="Deleting…">Delete application</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

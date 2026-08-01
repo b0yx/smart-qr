@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="{{ page.app_icon_url }}">
   <meta name="twitter:image:alt" content="{{ page.name }} application icon">
 
-  <script type="application/ld+json">{{ page.structured_data | tojson }}</script>
+  <script type="application/ld+json" nonce="{{ request.state.csp_nonce }}">{{ page.structured_data | tojson }}</script>
 </head>
 <body>
   <header class="site-header">

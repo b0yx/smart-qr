@@ -1,0 +1,86 @@
+{% set active_path = current_path | default('') %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Smart QR Admin{% endblock %}</title>
+  <link rel="stylesheet" href="/static/admin.css">
+  <script src="/static/admin.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body data-open-dialog="{{ open_dialog or '' }}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="admin-header">
+    <div class="brand-group">
+      <button class="mobile-menu-button" type="button" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#menu"></use></svg>
+        <span class="sr-only">Open navigation</span>
+      </button>
+      <a class="product-name" href="/dashboard" aria-label="Smart QR dashboard">
+        <span class="product-mark" aria-hidden="true">SQ</span>
+        <span>Smart QR</span>
+      </a>
+    </div>
+    <div class="company-identity">
+      <span>{{ shell_company_name }}</span>
+      <img src="{{ shell_company_logo_url }}" alt="{{ shell_company_name }} logo" width="32" height="32">
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="text-button" type="submit">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+      <nav>
+        <a class="nav-item{% if active_path == '/dashboard' %} active{% endif %}" href="/dashboard"{% if active_path == '/dashboard' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#dashboard"></use></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item{% if active_path.startswith('/applications') %} active{% endif %}" href="/applications"{% if active_path.startswith('/applications') %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#applications"></use></svg>
+          <span>Applications</span>
+        </a>
+        <a class="nav-item{% if active_path == '/analytics' %} active{% endif %}" href="/analytics"{% if active_path == '/analytics' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#analytics"></use></svg>
+          <span>Analytics</span>
+        </a>
+        <a class="nav-item{% if active_path == '/settings' %} active{% endif %}" href="/settings"{% if active_path == '/settings' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#settings"></use></svg>
+          <span>Settings</span>
+        </a>
+        <a class="nav-item{% if active_path == '/about' %} active{% endif %}" href="/about"{% if active_path == '/about' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#about"></use></svg>
+          <span>About</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="environment-dot" aria-hidden="true"></span>
+        Internal admin panel
+      </div>
+    </aside>
+    <button class="sidebar-overlay" type="button" data-sidebar-overlay aria-label="Close navigation"></button>
+
+    <main id="main-content" class="admin-main" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div
+    id="admin-toast"
+    class="toast{% if notice or error %} visible {{ 'error' if error else 'success' }}{% endif %}"
+    role="{{ 'alert' if error else 'status' }}"
+    aria-live="polite"
+    data-server-toast
+  >
+    <svg class="icon toast-icon" aria-hidden="true"><use href="/static/admin-icons.svg#{{ 'alert' if error else 'check' }}"></use></svg>
+    <span data-toast-message>{{ error or notice or '' }}</span>
+    <button type="button" data-toast-close aria-label="Dismiss message">×</button>
+  </div>
+</body>
+</html>

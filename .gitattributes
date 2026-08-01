@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+*.py text diff=python
+*.md text diff=markdown
+*.yml text
+*.yaml text
+*.json text
+*.html text
+*.css text
+*.svg text
+*.ini text
+*.toml text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

@@ -3,12 +3,14 @@
 Smart Link is a small FastAPI service for publishing permanent, SEO-friendly
 mobile application links. Each public landing page presents Android and iOS
 download choices, recommends the visitor's platform without redirecting
-automatically, and exposes search-engine and social-sharing metadata. QR codes
-always encode the permanent landing-page URL.
+automatically, and exposes search-engine and social-sharing metadata. The
+homepage creates an automatic device redirect and QR from only the two store
+URLs.
 
 ## Features
 
 - Public landing pages at `/l/{slug}`
+- Two-field QR creator at `/`
 - Android and iOS download recommendations with both choices always visible
 - Dynamic title, canonical URL, meta description, Open Graph, Twitter Card,
   and Schema.org `SoftwareApplication` metadata
@@ -149,13 +151,14 @@ Open `http://127.0.0.1:8000/l/crm` or generate its QR code:
 curl --fail --output crm.png http://127.0.0.1:8000/links/crm/qr
 ```
 
-The generated image contains only `PUBLIC_BASE_URL/l/crm`. It is returned from
-memory and is never saved by the service.
+The generated image contains only the Smart Link redirect URL. It is returned
+from memory and is never saved by the service.
 
 ## HTTP endpoints
 
 | Method | Endpoint | Result |
 | --- | --- | --- |
+| `GET`, `POST` | `/` | Two-field Smart Link and QR creator |
 | `GET` | `/l/{slug}` | SEO-friendly public application landing page |
 | `GET` | `/links/{slug}/qr` | Dynamically generated `image/png` QR code |
 | `GET` | `/d/{slug}` | Internal device-aware HTTP 302 store redirect |

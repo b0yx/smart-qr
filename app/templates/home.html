@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Create a Smart Link</title>
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="creator-card">
+      <p class="eyebrow">Smart Link</p>
+      <h1>Create your app QR code</h1>
+      <p class="intro">Enter your application links. The generated QR automatically sends Android users to Google Play and iPhone users to the App Store.</p>
+
+      {% if error %}
+      <div class="error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/" class="creator-form">
+        <label for="android_url">Google Play URL</label>
+        <input
+          id="android_url"
+          name="android_url"
+          type="url"
+          inputmode="url"
+          value="{{ android_url }}"
+          placeholder="https://play.google.com/store/apps/details?id=..."
+          maxlength="2048"
+          required
+        >
+
+        <label for="ios_url">Apple App Store URL</label>
+        <input
+          id="ios_url"
+          name="ios_url"
+          type="url"
+          inputmode="url"
+          value="{{ ios_url }}"
+          placeholder="https://apps.apple.com/app/id..."
+          maxlength="2048"
+          required
+        >
+
+        <button type="submit">Generate QR code</button>
+      </form>
+
+      {% if created_link %}
+      <section class="result" aria-live="polite">
+        <h2>Your QR code is ready</h2>
+        <img src="{{ created_link.qr_url }}" alt="Generated Smart Link QR code" width="320" height="320">
+        <p>Scan this QR code with an Android phone or iPhone.</p>
+      </section>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

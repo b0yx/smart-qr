@@ -38,5 +38,5 @@ class SmartLinkQrService:
             raise SmartLinkInactiveError(f"Smart Link '{slug}' is inactive")
 
         encoded_slug = quote(smart_link.slug, safe="")
-        smart_link_url = f"{self._public_base_url}/l/{encoded_slug}"
+        smart_link_url = f"{self._public_base_url}/d/{encoded_slug}"
         return self._qr_generator.generate_png(smart_link_url)

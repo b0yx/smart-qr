@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.meta_description }}">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#111827">
+  <link rel="canonical" href="{{ page.canonical_url }}">
+  <link rel="stylesheet" href="/static/landing.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ page.company_name }}">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.meta_description }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ page.app_icon_url }}">
+  <meta property="og:image:alt" content="{{ page.name }} application icon">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ page.title }}">
+  <meta name="twitter:description" content="{{ page.meta_description }}">
+  <meta name="twitter:image" content="{{ page.app_icon_url }}">
+  <meta name="twitter:image:alt" content="{{ page.name }} application icon">
+
+  <script type="application/ld+json">{{ page.structured_data | tojson }}</script>
+</head>
+<body>
+  <header class="site-header">
+    <img class="company-logo" src="{{ page.company_logo_url }}" alt="{{ page.company_name }} logo" width="40" height="40">
+    <span>{{ page.company_name }}</span>
+  </header>
+
+  <main class="page-shell">
+    <article class="app-card">
+      <img class="app-icon" src="{{ page.app_icon_url }}" alt="{{ page.name }} application icon" width="112" height="112">
+      <p class="eyebrow">Official mobile application</p>
+      <h1>{{ page.name }}</h1>
+      <p class="description">{{ page.description }}</p>
+
+      <div class="download-actions" aria-label="Download options">
+        <a class="download-button{% if page.recommended_platform == 'android' %} recommended{% endif %}" href="{{ page.android_url }}" aria-label="Download {{ page.name }} for Android">
+          <span class="platform">Android</span>
+          <strong>Google Play</strong>
+          {% if page.recommended_platform == 'android' %}<span class="recommendation">Recommended</span>{% endif %}
+        </a>
+        <a class="download-button{% if page.recommended_platform == 'ios' %} recommended{% endif %}" href="{{ page.ios_url }}" aria-label="Download {{ page.name }} for iPhone">
+          <span class="platform">iPhone &amp; iPad</span>
+          <strong>App Store</strong>
+          {% if page.recommended_platform == 'ios' %}<span class="recommendation">Recommended</span>{% endif %}
+        </a>
+      </div>
+      <p class="choice-note">Choose your device to continue. You will not be redirected automatically.</p>
+    </article>
+  </main>
+</body>
+</html>

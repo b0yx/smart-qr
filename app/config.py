@@ -62,10 +62,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
 
     admin_username: str = Field(default="admin", alias="ADMIN_USERNAME")
-    admin_password_hash: str | None = Field(
-        default=None,
-        alias="ADMIN_PASSWORD_HASH",
-    )
+    admin_password: str | None = Field(default=None, alias="ADMIN_PASSWORD")
     session_secret_key: str = Field(
         default="development-only-session-secret-change-me",
         min_length=32,
@@ -86,8 +83,8 @@ class Settings(BaseSettings):
     def validate_production_security(self) -> "Settings":
         if not self.is_production:
             return self
-        if not self.admin_password_hash:
-            raise ValueError("ADMIN_PASSWORD_HASH is required in production")
+        if not self.admin_password:
+            raise ValueError("ADMIN_PASSWORD is required in production")
         if self.session_secret_key.startswith("development-only-"):
             raise ValueError("Set a unique SESSION_SECRET_KEY in production")
         return self

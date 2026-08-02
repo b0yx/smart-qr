@@ -8,9 +8,8 @@ their device-aware links, and download dynamically generated QR codes. Version
 
 ## Features
 
-- Responsive admin shell with Dashboard, Applications, Analytics, Settings,
-  and About navigation
-- Signed administrator sessions, scrypt password hashing, and CSRF protection
+- Responsive admin shell with Dashboard, Applications, Analytics, and Settings
+- Signed administrator sessions, environment-driven login, and CSRF protection
 - Lightweight inventory dashboard with professional empty states
 - Internal application table at `/applications`
 - Create, edit, and confirmation-based delete workflows
@@ -23,7 +22,7 @@ their device-aware links, and download dynamically generated QR codes. Version
 - Aggregated scan cards, per-application statistics, and CSS-only charts
 - Application detail pages with the latest 20 scans
 - Existing public landing pages retained at `/l/{slug}`
-- Persisted company and QR defaults plus runtime About information
+- Persisted company and QR defaults
 - Security headers, bounded pagination, health checks, and conditional QR caching
 - SQLAlchemy 2.0 typed ORM with SQLite development and PostgreSQL production
 - Alembic schema migrations
@@ -79,13 +78,13 @@ On Windows PowerShell, activate the environment with:
 | `APP_NAME` | No | `Smart QR` | FastAPI application name |
 | `APP_VERSION` | No | `1.2.1` | Published API version |
 | `APP_DEBUG` | No | `false` | Enables framework debug responses |
-| `DEPLOYMENT_ENVIRONMENT` | No | `development` | Environment label shown on the About page |
+| `DEPLOYMENT_ENVIRONMENT` | No | `development` | Current deployment environment label |
 | `DATABASE_URL` | Yes | `sqlite:///smartqr.db` | SQLAlchemy database URL |
 | `PUBLIC_BASE_URL` | Yes | `https://company.com` | Canonical origin and QR destination origin |
 | `COMPANY_NAME` | Yes | `Company` | Publisher name shown in metadata and UI |
 | `COMPANY_LOGO_URL` | No | empty | Absolute public logo URL; a bundled fallback is used when empty |
 | `ADMIN_USERNAME` | Yes | `admin` | Single administrator username |
-| `ADMIN_PASSWORD_HASH` | Yes | no default | Scrypt password hash; plaintext passwords are never configured |
+| `ADMIN_PASSWORD` | Yes | `admin` locally | Single administrator password |
 | `SESSION_SECRET_KEY` | Yes | development-only value | Random session-signing secret of at least 32 characters |
 | `SESSION_MAX_AGE_SECONDS` | No | `28800` | Administrator session lifetime |
 
@@ -101,12 +100,7 @@ DATABASE_URL=postgresql+psycopg://user:password@host:5432/database
 
 Unqualified PostgreSQL URLs are normalized to the Psycopg 3 driver.
 
-Generate the administrator password hash interactively and put its output in
-`ADMIN_PASSWORD_HASH`:
-
-```bash
-python -m scripts.generate_admin_password_hash
-```
+Set `ADMIN_PASSWORD` through the hosting platform's secret manager in production.
 
 ## Database migrations
 
@@ -139,8 +133,8 @@ Start the development server:
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Set `ADMIN_PASSWORD_HASH`, open `http://127.0.0.1:8000/login`, create an
-application, and use its
+Set `ADMIN_PASSWORD`, open `http://127.0.0.1:8000/login`, create an application,
+and use its
 table actions to copy the Smart Link or download the QR image.
 
 The generated image contains only the Smart Link redirect URL. It is returned
@@ -161,7 +155,6 @@ from memory and is never saved by the service.
 | `POST` | `/applications/{id}/delete` | Permanently delete an application |
 | `GET` | `/analytics` | Aggregated scan analytics and simple charts |
 | `GET`, `POST` | `/settings` | View and persist company and QR defaults |
-| `GET` | `/about` | Runtime and deployment information |
 | `GET` | `/l/{slug}` | SEO-friendly public application landing page |
 | `GET` | `/links/{slug}/qr` | Generate a PNG QR; `download=true` returns an attachment |
 | `GET` | `/d/{slug}` | Device-aware HTTP 302 redirect with failure-isolated scan recording |
@@ -196,8 +189,7 @@ To deploy:
 
 1. Push `main` to GitHub.
 2. In Render, create a new Blueprint and select this repository.
-3. Generate an administrator password hash locally and provide it as
-   `ADMIN_PASSWORD_HASH`; Render generates the session secret.
+3. Provide `ADMIN_PASSWORD`; Render generates the session secret.
 4. Provide `PUBLIC_BASE_URL` when prompted. Use the final custom domain or
    Render public URL with HTTPS.
 5. Update `COMPANY_NAME` and optionally add `COMPANY_LOGO_URL`.

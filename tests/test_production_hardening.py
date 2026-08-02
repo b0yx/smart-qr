@@ -22,25 +22,29 @@ from app.security import (
     require_admin,
     validate_csrf_token,
 )
-from app.services.authentication import AuthenticationService, PasswordHasher
+from app.services.authentication import AuthenticationService
 
 ANDROID_URL = "https://play.google.com/store/apps/details?id=com.example.mobile"
 IOS_URL = "https://apps.apple.com/app/id123456789"
 
 
-def test_password_hashing_authentication_and_session() -> None:
-    password_hash = PasswordHasher.hash("correct horse battery staple")
-    service = AuthenticationService("admin", password_hash)
+def test_password_authentication_and_session() -> None:
+    service = AuthenticationService("admin", "correct horse battery staple")
 
     assert service.authenticate("admin", "correct horse battery staple") is True
     assert service.authenticate("admin", "wrong") is False
-    assert "correct horse battery staple" not in password_hash
-
     request = _request("/dashboard", session={})
     with pytest.raises(AdminAuthenticationRequired):
         require_admin(request)
     establish_admin_session(request)
     require_admin(request)
+
+
+def test_plaintext_password_is_supported_for_local_development() -> None:
+    service = AuthenticationService("admin", "admin")
+
+    assert service.authenticate("admin", "admin") is True
+    assert service.authenticate("admin", "wrong") is False
 
 
 def test_all_admin_routers_require_authentication() -> None:

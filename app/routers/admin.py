@@ -15,7 +15,6 @@ from app.services.admin_settings import (
 )
 from app.services.analytics import AnalyticsService
 from app.services.dashboard import DashboardService
-from app.services.system_information import SystemInformationService
 from app.templating import templates
 
 router = APIRouter(tags=["Admin"], dependencies=[Depends(require_admin)])
@@ -130,20 +129,6 @@ def save_settings(
     return RedirectResponse(
         url="/settings?notice=saved",
         status_code=status.HTTP_303_SEE_OTHER,
-    )
-
-
-@router.get("/about", response_class=HTMLResponse, include_in_schema=False)
-def show_about(request: Request) -> HTMLResponse:
-    information = SystemInformationService().get(
-        application_version=settings.app_version,
-        deployment_environment=settings.deployment_environment,
-    )
-    return templates.TemplateResponse(
-        request=request,
-        name="about.html",
-        context={"information": information},
-        headers={"Cache-Control": "no-store"},
     )
 
 

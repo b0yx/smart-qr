@@ -1,5 +1,3 @@
-from importlib.metadata import version
-
 import pytest
 from sqlalchemy.orm import Session
 
@@ -11,7 +9,6 @@ from app.services.admin_settings import (
 )
 from app.services.analytics import AnalyticsService
 from app.services.dashboard import DashboardService
-from app.services.system_information import SystemInformationService
 from app.templating import templates
 
 ANDROID_URL = "https://play.google.com/store/apps/details?id=com.example.mobile"
@@ -61,7 +58,7 @@ def test_dashboard_and_navigation_render_professional_empty_states(
     assert 'href="/applications"' in rendered
     assert 'href="/analytics"' in rendered
     assert 'href="/settings"' in rendered
-    assert 'href="/about"' in rendered
+    assert 'href="/about"' not in rendered
     assert 'aria-current="page"' in rendered
 
 
@@ -85,20 +82,9 @@ def test_settings_persist(session: Session) -> None:
         service.validate("Company", "", 999, "H")
 
 
-def test_about_information_reports_runtime_versions() -> None:
-    information = SystemInformationService().get("1.2.1", "test")
-
-    assert information.application_version == "1.2.1"
-    assert information.fastapi_version == version("fastapi")
-    assert information.sqlalchemy_version == version("sqlalchemy")
-    assert information.python_version
-    assert information.deployment_environment == "test"
-
-
 def test_admin_support_pages_render_expected_content(session: Session) -> None:
     settings_service = AdminSettingsService(session)
     values = settings_service.get("Company", None)
-    information = SystemInformationService().get("1.2.1", "test")
     shared_context = {
         "shell_company_name": "Company",
         "shell_company_logo_url": "/static/company-logo.svg",
@@ -119,19 +105,11 @@ def test_admin_support_pages_render_expected_content(session: Session) -> None:
         current_path="/analytics",
         overview=AnalyticsService(session).get_overview(),
     )
-    about_page = templates.get_template("about.html").render(
-        **shared_context,
-        current_path="/about",
-        information=information,
-    )
-
     assert "Company Logo" in settings_page
     assert "Default QR Size" in settings_page
     assert "stored in the application database" in settings_page
     assert "Total Scans" in analytics_page
     assert "No scan data yet" in analytics_page
-    assert "Python Version" in about_page
-    assert "Deployment Environment" in about_page
 
 
 def test_root_redirects_to_dashboard() -> None:

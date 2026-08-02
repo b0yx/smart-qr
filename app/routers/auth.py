@@ -39,7 +39,7 @@ def login(
     validate_csrf_token(request, csrf_token)
     authenticated = AuthenticationService(
         username=settings.admin_username,
-        password_hash=settings.admin_password_hash,
+        password=settings.admin_password,
     ).authenticate(username, password)
     if not authenticated:
         return _render_login(

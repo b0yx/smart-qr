@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ application.name }} | Smart QR{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/applications">Applications</a><span aria-hidden="true">/</span><span>{{ application.name }}</span></nav>
+<section class="page-heading application-detail-heading">
+  <div class="application-identity">
+    <div class="app-avatar large" aria-hidden="true">{{ application.name[:1] | upper }}</div>
+    <div><p class="eyebrow">Application details</p><h1>{{ application.name }}</h1><span class="status{% if not application.is_active %} inactive{% endif %}">{{ "Active" if application.is_active else "Inactive" }}</span></div>
+  </div>
+  <div class="detail-actions">
+    <button class="secondary-button" type="button" data-copy-link="{{ application.smart_link_url }}"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#copy"></use></svg>Copy Smart Link</button>
+    <a class="primary-button" href="{{ application.qr_url }}" download><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#download"></use></svg>Download QR</a>
+  </div>
+</section>
+
+<section class="metric-grid" aria-label="{{ application.name }} scan statistics">
+  <article class="metric-card"><div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#analytics"></use></svg></div><p>Total Scans</p><strong>{{ analytics.statistics.total_scans }}</strong></article>
+  <article class="metric-card"><div class="metric-icon android"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#device"></use></svg></div><p>Android Scans</p><strong>{{ analytics.statistics.android_scans }}</strong></article>
+  <article class="metric-card"><div class="metric-icon ios"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#device"></use></svg></div><p>iPhone Scans</p><strong>{{ analytics.statistics.ios_scans }}</strong></article>
+  <article class="metric-card"><div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#clock"></use></svg></div><p>Last Scan</p><strong class="metric-time">{{ analytics.statistics.last_scan_at | utc_datetime }}</strong></article>
+</section>
+
+<section class="panel" aria-labelledby="recent-scans-title">
+  <div class="panel-heading"><div><h2 id="recent-scans-title">Recent Scans</h2><p>Latest 20 successful redirects for this application.</p></div></div>
+  {% if analytics.recent_scans %}
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Timestamp</th><th scope="col">Device</th><th scope="col">IP Address</th></tr></thead>
+      <tbody>
+        {% for scan in analytics.recent_scans %}
+        <tr><td><time>{{ scan.scanned_at | utc_datetime }}</time></td><td><span class="device-label {{ scan.device_type }}">{{ "Android" if scan.device_type == "android" else "iPhone" }}</span></td><td><code class="ip-address">{{ scan.ip_address or "Unavailable" }}</code></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#analytics"></use></svg></div><h3>No scans recorded</h3><p>This application’s scan history will appear after a successful Android or iPhone redirect.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

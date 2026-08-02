@@ -2,7 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from app.database import Base, engine
-from app.models import SmartLink  # noqa: F401
+from app.models import ScanLog, SmartLink  # noqa: F401
 
 config = context.config
 

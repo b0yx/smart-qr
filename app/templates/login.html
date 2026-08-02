@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in | Smart QR</title>
+  <link rel="icon" href="/static/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-brand-panel" aria-label="Smart QR introduction">
+      <div class="login-brand-lockup"><span class="product-mark" aria-hidden="true">SQ</span><span><strong>Smart QR</strong><small>Control center</small></span></div>
+      <div class="login-brand-copy">
+        <p class="eyebrow">One link. Every device.</p>
+        <h1>Manage smarter journeys to your mobile apps.</h1>
+        <p>Create permanent QR experiences, route users to the right store, and understand every scan from one focused workspace.</p>
+      </div>
+      <p class="login-brand-note"><span class="environment-dot" aria-hidden="true"></span>Secure internal administration</p>
+    </section>
+    <section class="login-auth-panel">
+      <div class="login-card">
+        <div class="login-mobile-brand"><span class="product-mark" aria-hidden="true">SQ</span><strong>Smart QR</strong></div>
+        <p class="eyebrow">Welcome back</p>
+        <h2>Sign in to your workspace</h2>
+        <p class="subtitle">Enter your administrator credentials to continue.</p>
+        {% if error %}<div class="inline-error" role="alert">{{ error }}</div>{% endif %}
+        <form class="settings-form" method="post" action="/login">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ next_path }}">
+          <div class="form-section">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" maxlength="255" placeholder="Enter your username" required autofocus>
+          </div>
+          <div class="form-section">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" placeholder="Enter your password" required>
+          </div>
+          <button class="primary-button login-submit" type="submit">Sign in to Smart QR</button>
+        </form>
+        <p class="login-help">Authorized administrators only</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

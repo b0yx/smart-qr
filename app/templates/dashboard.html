@@ -1,0 +1,105 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard | Smart QR{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Dashboard</h1>
+    <p class="subtitle">A concise view of your managed applications and Smart Links.</p>
+  </div>
+  <a class="primary-button" href="/applications">
+    <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#plus"></use></svg>
+    Manage applications
+  </a>
+</section>
+
+<section class="metric-grid" aria-label="Application totals">
+  <article class="metric-card">
+    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#applications"></use></svg></div>
+    <p>Total Applications</p>
+    <strong>{{ overview.total_applications }}</strong>
+  </article>
+  <article class="metric-card">
+    <div class="metric-icon success"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#activity"></use></svg></div>
+    <p>Active Applications</p>
+    <strong>{{ overview.active_applications }}</strong>
+  </article>
+  <article class="metric-card">
+    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#qr"></use></svg></div>
+    <p>Generated QR Codes</p>
+    <strong>{{ overview.generated_qr_codes }}</strong>
+  </article>
+  <article class="metric-card">
+    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#link"></use></svg></div>
+    <p>Total Smart Links</p>
+    <strong>{{ overview.total_smart_links }}</strong>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel" aria-labelledby="recent-applications-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="recent-applications-title">Recent Applications</h2>
+        <p>Latest records added to Smart QR.</p>
+      </div>
+      <a class="text-link" href="/applications">View all</a>
+    </div>
+    {% if overview.recent_applications %}
+    <div class="compact-list">
+      {% for application in overview.recent_applications %}
+      <div class="compact-row">
+        <div class="app-avatar" aria-hidden="true">{{ application.name[:1] | upper }}</div>
+        <div class="compact-row-main">
+          <strong>{{ application.name }}</strong>
+          <span>{{ "Active" if application.is_active else "Inactive" }}</span>
+        </div>
+        <a class="icon-only-button" href="/applications" aria-label="Open {{ application.name }} in Applications">
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#arrow-right"></use></svg>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state compact">
+      <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#applications"></use></svg></div>
+      <h3>No applications yet</h3>
+      <p>Create your first application to populate this dashboard.</p>
+      <a class="secondary-button" href="/applications">Create application</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="latest-links-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="latest-links-title">Latest Generated Links</h2>
+        <p>Permanent device-aware redirect links.</p>
+      </div>
+    </div>
+    {% if overview.latest_generated_links %}
+    <div class="compact-list">
+      {% for application in overview.latest_generated_links %}
+      <div class="link-row">
+        <div>
+          <strong>{{ application.name }}</strong>
+          <code title="{{ application.smart_link_url }}">{{ application.smart_link_url }}</code>
+        </div>
+        <button class="icon-only-button" type="button" data-copy-link="{{ application.smart_link_url }}" aria-label="Copy Smart Link for {{ application.name }}">
+          <svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#copy"></use></svg>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state compact">
+      <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/static/admin-icons.svg#link"></use></svg></div>
+      <h3>No Smart Links generated</h3>
+      <p>Smart Links appear automatically when applications are created.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

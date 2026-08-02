@@ -28,7 +28,7 @@ class SmartLinkQrService:
         self._qr_generator = qr_generator
         self._public_base_url = public_base_url.rstrip("/")
 
-    def generate(self, slug: str) -> bytes:
+    def resolve_content(self, slug: str) -> str:
         statement = select(SmartLink).where(SmartLink.slug == slug)
         smart_link = self._session.scalar(statement)
 
@@ -38,5 +38,10 @@ class SmartLinkQrService:
             raise SmartLinkInactiveError(f"Smart Link '{slug}' is inactive")
 
         encoded_slug = quote(smart_link.slug, safe="")
-        smart_link_url = f"{self._public_base_url}/d/{encoded_slug}"
-        return self._qr_generator.generate_png(smart_link_url)
+        return f"{self._public_base_url}/d/{encoded_slug}"
+
+    def generate(self, slug: str) -> bytes:
+        return self._qr_generator.generate_png(self.resolve_content(slug))
+
+    def generate_content(self, content: str) -> bytes:
+        return self._qr_generator.generate_png(content)

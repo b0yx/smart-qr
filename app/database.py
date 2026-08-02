@@ -1,8 +1,10 @@
 from collections.abc import Generator
+from sqlite3 import Connection as SQLiteConnection
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import ConnectionPoolEntry
 
 from app.config import settings
 
@@ -15,11 +17,25 @@ def _create_engine(database_url: str) -> Engine:
     if url.get_backend_name() == "sqlite":
         connect_args["check_same_thread"] = False
 
-    return create_engine(
+    database_engine = create_engine(
         url,
         connect_args=connect_args,
         pool_pre_ping=True,
     )
+    if url.get_backend_name() == "sqlite":
+        event.listen(database_engine, "connect", _enable_sqlite_foreign_keys)
+    return database_engine
+
+
+def _enable_sqlite_foreign_keys(
+    dbapi_connection: SQLiteConnection,
+    connection_record: ConnectionPoolEntry,
+) -> None:
+    """Keep SQLite development behavior aligned with PostgreSQL constraints."""
+    del connection_record
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
 
 
 def _normalize_database_url(database_url: str) -> URL:

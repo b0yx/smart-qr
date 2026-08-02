@@ -8,7 +8,9 @@
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#111827">
   <link rel="canonical" href="{{ page.canonical_url }}">
+  <link rel="icon" href="/static/app-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/landing.css">
+  <script src="/static/landing.js" defer></script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ page.company_name }}">
@@ -24,17 +26,17 @@
   <meta name="twitter:image" content="{{ page.app_icon_url }}">
   <meta name="twitter:image:alt" content="{{ page.name }} application icon">
 
-  <script type="application/ld+json">{{ page.structured_data | tojson }}</script>
+  <script type="application/ld+json" nonce="{{ request.state.csp_nonce }}">{{ page.structured_data | tojson }}</script>
 </head>
 <body>
   <header class="site-header">
-    <img class="company-logo" src="{{ page.company_logo_url }}" alt="{{ page.company_name }} logo" width="40" height="40">
+    <img class="company-logo" src="{{ page.company_logo_url }}" data-fallback-src="/static/company-logo.svg" alt="{{ page.company_name }} logo" width="40" height="40">
     <span>{{ page.company_name }}</span>
   </header>
 
   <main class="page-shell">
     <article class="app-card">
-      <img class="app-icon" src="{{ page.app_icon_url }}" alt="{{ page.name }} application icon" width="112" height="112">
+      <img class="app-icon" src="{{ page.app_icon_url }}" data-fallback-src="/static/app-icon.svg" alt="{{ page.name }} application icon" width="112" height="112">
       <p class="eyebrow">Official mobile application</p>
       <h1>{{ page.name }}</h1>
       <p class="description">{{ page.description }}</p>

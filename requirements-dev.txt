@@ -1,5 +1,5 @@
 -r requirements.txt
 
-PyYAML>=6.0,<7.0
+PyYAML>=6.0.3,<7.0
 pytest>=8.4,<10.0
 ruff>=0.12,<1.0
